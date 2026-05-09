@@ -9,8 +9,8 @@ import { TaskFormDialog } from '@/components/tasks/TaskFormDialog';
 import { Button } from '@/components/ui/button';
 import { Plus, LayoutGrid, ListTodo, CheckCircle2, Circle, LogOut, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export function Dashboard() {
   const { user, logout } = useAuth();
@@ -51,12 +51,6 @@ export function Dashboard() {
       return t;
     });
     setTasks(updatedTasks);
-    
-    const task = updatedTasks.find(t => t.id === id);
-    if (task?.isCompleted) {
-      // Small pop effect logic handled by CSS classes if needed, 
-      // but we use toast for additional feedback.
-    }
   };
 
   const handleUpsertTask = (taskData: Partial<Task>) => {
