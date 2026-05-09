@@ -1,7 +1,6 @@
 
 "use client"
 
-import { useState } from 'react';
 import { Task } from '@/lib/task-service';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -18,16 +17,12 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task, onToggle, onEdit, onDelete }: TaskCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
-
   return (
     <Card 
       className={cn(
-        "p-4 mb-3 transition-all duration-200 fade-in border-transparent hover:border-primary/20 hover:shadow-md bg-white",
+        "p-3 md:p-4 mb-3 group transition-all duration-200 fade-in border-transparent hover:border-primary/20 hover:shadow-md bg-white",
         task.isCompleted && "opacity-75"
       )}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       <div className="flex items-start gap-3">
         <Checkbox 
@@ -42,21 +37,18 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }: TaskCardProps) {
             <label 
               htmlFor={`task-${task.id}`}
               className={cn(
-                "text-base font-medium transition-all cursor-pointer truncate",
+                "text-sm md:text-base font-medium transition-all cursor-pointer truncate",
                 task.isCompleted && "line-through text-muted-foreground"
               )}
             >
               {task.title}
             </label>
             
-            <div className={cn(
-              "flex items-center gap-1 transition-opacity",
-              isHovered ? "opacity-100" : "opacity-0"
-            )}>
+            <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                className="h-8 w-8 text-muted-foreground hover:text-primary shrink-0"
                 onClick={() => onEdit(task)}
               >
                 <Pencil className="h-4 w-4" />
@@ -64,7 +56,7 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }: TaskCardProps) {
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
                 onClick={() => onDelete(task.id)}
               >
                 <Trash2 className="h-4 w-4" />
@@ -74,23 +66,23 @@ export function TaskCard({ task, onToggle, onEdit, onDelete }: TaskCardProps) {
           
           {task.description && (
             <p className={cn(
-              "text-sm text-muted-foreground mt-1 line-clamp-2",
+              "text-xs md:text-sm text-muted-foreground mt-1 line-clamp-1 md:line-clamp-2",
               task.isCompleted && "opacity-50"
             )}>
               {task.description}
             </p>
           )}
           
-          <div className="flex items-center gap-4 mt-3">
+          <div className="flex items-center gap-4 mt-2 md:mt-3">
             {task.dueDate && (
-              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-[10px] md:text-xs font-medium text-muted-foreground">
                 <CalendarIcon className="h-3 w-3" />
-                <span>{format(new Date(task.dueDate), 'MMM d, yyyy')}</span>
+                <span>{format(new Date(task.dueDate), 'MMM d')}</span>
               </div>
             )}
             
             <span className={cn(
-              "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider",
+              "px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold uppercase tracking-wider",
               task.isCompleted ? "bg-accent/20 text-accent-foreground" : "bg-primary/10 text-primary"
             )}>
               {task.isCompleted ? 'Done' : 'Active'}
