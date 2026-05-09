@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-productivity",
+      "description": "A clean and organized workspace representing productivity",
+      "imageUrl": "https://picsum.photos/seed/productivity/1200/800",
+      "imageHint": "organized workspace"
+    },
+    {
+      "id": "avatar-user",
+      "description": "User profile avatar",
+      "imageUrl": "https://picsum.photos/seed/avatar/100/100",
+      "imageHint": "user profile"
+    }
+  ]
+}
