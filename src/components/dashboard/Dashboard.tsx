@@ -7,17 +7,18 @@ import { Task, TaskService } from '@/lib/task-service';
 import { TaskCard } from '@/components/tasks/TaskCard';
 import { TaskFormDialog } from '@/components/tasks/TaskFormDialog';
 import { Button } from '@/components/ui/button';
-import { Plus, LayoutGrid, ListTodo, CheckCircle2, Circle, LogOut, Search, Filter } from 'lucide-react';
+import { Plus, LayoutGrid, ListTodo, CheckCircle2, Circle, LogOut, Search, Filter, AlertTriangle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { isPast, isToday } from 'date-fns';
 
 export function Dashboard() {
   const { user, logout } = useAuth();
   const { toast } = useToast();
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
+  const [filter, setFilter] = useState<'all' | 'active' | 'completed' | 'overdue'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -31,8 +32,11 @@ export function Dashboard() {
   const filteredTasks = useMemo(() => {
     return tasks
       .filter(task => {
+        const isTaskOverdue = !task.isCompleted && task.dueDate && isPast(new Date(task.dueDate)) && !isToday(new Date(task.dueDate));
+        
         if (filter === 'active') return !task.isCompleted;
         if (filter === 'completed') return task.isCompleted;
+        if (filter === 'overdue') return isTaskOverdue;
         return true;
       })
       .filter(task => 
@@ -104,6 +108,7 @@ export function Dashboard() {
       {[
         { id: 'all', label: 'All Tasks', icon: LayoutGrid },
         { id: 'active', label: 'Active', icon: Circle },
+        { id: 'overdue', label: 'Overdue', icon: AlertTriangle, className: "text-destructive hover:bg-destructive/10 hover:text-destructive" },
         { id: 'completed', label: 'Completed', icon: CheckCircle2 },
       ].map((item) => (
         <button
@@ -112,8 +117,8 @@ export function Dashboard() {
           className={cn(
             "w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
             filter === item.id 
-              ? "bg-primary text-primary-foreground shadow-sm" 
-              : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
+              ? (item.id === 'overdue' ? "bg-destructive text-destructive-foreground shadow-sm" : "bg-primary text-primary-foreground shadow-sm") 
+              : (item.className || "text-muted-foreground hover:bg-primary/10 hover:text-primary")
           )}
         >
           <item.icon className="h-4 w-4" />
@@ -123,25 +128,42 @@ export function Dashboard() {
     </nav>
   );
 
-  const ProgressStats = () => (
-    <div className="p-4 bg-accent/10 rounded-xl border border-accent/20">
-      <h3 className="text-xs font-bold text-accent-foreground uppercase mb-2">Daily Progress</h3>
-      <div className="flex items-end justify-between mb-1">
-        <span className="text-2xl font-bold">
-          {tasks.filter(t => t.isCompleted).length}/{tasks.length}
-        </span>
-        <span className="text-xs font-medium text-muted-foreground">
-          {tasks.length > 0 ? Math.round((tasks.filter(t => t.isCompleted).length / tasks.length) * 100) : 0}%
-        </span>
+  const ProgressStats = () => {
+    const completedCount = tasks.filter(t => t.isCompleted).length;
+    const overdueCount = tasks.filter(t => !t.isCompleted && t.dueDate && isPast(new Date(t.dueDate)) && !isToday(new Date(t.dueDate))).length;
+    
+    return (
+      <div className="space-y-4">
+        <div className="p-4 bg-accent/10 rounded-xl border border-accent/20">
+          <h3 className="text-xs font-bold text-accent-foreground uppercase mb-2">Daily Progress</h3>
+          <div className="flex items-end justify-between mb-1">
+            <span className="text-2xl font-bold">
+              {completedCount}/{tasks.length}
+            </span>
+            <span className="text-xs font-medium text-muted-foreground">
+              {tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0}%
+            </span>
+          </div>
+          <div className="w-full bg-white/50 h-2 rounded-full overflow-hidden">
+            <div 
+              className="bg-accent h-full transition-all duration-500 ease-out" 
+              style={{ width: `${tasks.length > 0 ? (completedCount / tasks.length) * 100 : 0}%` }}
+            />
+          </div>
+        </div>
+
+        {overdueCount > 0 && (
+          <div className="p-4 bg-destructive/10 rounded-xl border border-destructive/20 animate-pulse">
+            <div className="flex items-center gap-2 mb-1">
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+              <h3 className="text-xs font-bold text-destructive uppercase">Overdue Tasks</h3>
+            </div>
+            <p className="text-lg font-bold text-destructive">{overdueCount} {overdueCount === 1 ? 'task' : 'tasks'} need attention!</p>
+          </div>
+        )}
       </div>
-      <div className="w-full bg-white/50 h-2 rounded-full overflow-hidden">
-        <div 
-          className="bg-accent h-full transition-all duration-500 ease-out" 
-          style={{ width: `${tasks.length > 0 ? (tasks.filter(t => t.isCompleted).length / tasks.length) * 100 : 0}%` }}
-        />
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 md:py-8">
